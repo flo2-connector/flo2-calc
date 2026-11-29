@@ -9,7 +9,7 @@ of every month, and on any pull request that moves a pin, a hold, a workflow
 or this file. It is flo2-ifc's tools/dependency_currency.py, less the reading
 of flo2-ifc's one git pin (flo2-calc has none). It reads three things:
 
-  - every requirement in pyproject.toml ([project] dependencies, each
+  - every requirement in pyproject.toml and solve/pyproject.toml ([project] dependencies, each
     [project.optional-dependencies] extra, and [build-system] requires),
     against the newest release on PyPI (its JSON API);
   - every `uses:` in .github/workflows, against the action's newest release;
@@ -124,14 +124,25 @@ def parse_requirement(raw: str, where: str) -> Pin:
     return pin
 
 
+# Every pyproject.toml this repository installs: flo2-calc's, and flo2-calc-solve's beside it (its own helper image,
+# where SymPy lives). A requirement on flo2-calc itself is this repository's own package, installed from it.
+PYPROJECTS = ("pyproject.toml", "solve/pyproject.toml")
+OWN_PACKAGES = ("flo2-calc",)
+
+
 def declared_pins(repo: Path) -> list[Pin]:
-    doc = tomllib.loads((repo / "pyproject.toml").read_text())
-    pins = [parse_requirement(r, "pyproject.toml [project] dependencies")
-            for r in doc.get("project", {}).get("dependencies", [])]
-    for extra, reqs in sorted(doc.get("project", {}).get("optional-dependencies", {}).items()):
-        pins += [parse_requirement(r, f"pyproject.toml [project.optional-dependencies] {extra}") for r in reqs]
-    pins += [parse_requirement(r, "pyproject.toml [build-system] requires")
-             for r in doc.get("build-system", {}).get("requires", [])]
+    pins: list[Pin] = []
+    for file in PYPROJECTS:
+        if not (repo / file).exists():
+            continue
+        doc = tomllib.loads((repo / file).read_text())
+        found = [parse_requirement(r, f"{file} [project] dependencies")
+                 for r in doc.get("project", {}).get("dependencies", [])]
+        for extra, reqs in sorted(doc.get("project", {}).get("optional-dependencies", {}).items()):
+            found += [parse_requirement(r, f"{file} [project.optional-dependencies] {extra}") for r in reqs]
+        found += [parse_requirement(r, f"{file} [build-system] requires")
+                  for r in doc.get("build-system", {}).get("requires", [])]
+        pins += [p for p in found if p.name not in OWN_PACKAGES]
     return pins
 
 

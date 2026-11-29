@@ -152,6 +152,21 @@
   - The new record keeps its `history` (schema 12), sealed by its content hash; `rerun_record` re-runs it.
   - No new dependency. Solving for a variable is NOT built here: it ships as a separate helper image
     (`dec:solving-ships-as-a-separate-helper-image-so-calc-stays-lean-and-exact`).
+- **Solving for a variable is flo2-calc-solve, in `solve/`** (its 0.1.0, 2026-11-29;
+  `req:calc-solves-a-formula-for-the-design-variable-that-meets-a-target`; `solve/README.md`). It is its own MCP
+  server and its own image (`solve/Dockerfile`, built from the repository's root), with one tool,
+  `solve_for_variable`, classed write.
+  - SymPy lives there and only there (`solve/src/flo2_calc_solve/rearrange.py`). It only REARRANGES bare symbols, in a
+    forked process stopped at the deadline. flo2-calc, imported as a library, computes every value, puts each solution
+    back into the formula and checks it. The kept solve is an ordinary flo2-calc record that re-runs on flo2-calc
+    alone.
+  - Never import SymPy from `src/flo2_calc/`, and never add it to the root `pyproject.toml`. The two environments
+    differ: SymPy 1.14.0 needs mpmath < 1.4, and the test oracle here pins 1.4.1.
+  - Every assumption the solution rests on is a node of its record: stated bounds, the signs the rearrangement took,
+    and assumptions stated in words. No solution, and more than one, are refusals that name what was found. One is
+    never picked.
+  - Its tests run in its own environment (`cd solve && python -m pytest`; CI's `solve` and `solve-image` jobs). Its
+    pins are in `solve/pyproject.toml`, which `tools/dependency_currency.py` reads too.
 - **The skill is served, from one file** (`dec:round-2-fixes`, fix 7): `skills/support-a-decision-with-math/SKILL.md`
   is the only copy. `pyproject.toml` maps that folder into the wheel, and `skill.py` serves it as an MCP prompt and a
   resource. Never copy its text into code.
@@ -269,3 +284,9 @@ flo2-calc does not depend on flo2. When flo2 hosts it, flo2's contract holds:
 | `Dockerfile`, `.dockerignore`, `tools/measure.py` | the image, and its measurement | `cap:serve-over-mcp` |
 | `tools/dependency_currency.py`, `dependency-holds.toml` | the monthly dependency check | |
 | `tests/` | every Verification's test | `ver:*` |
+| `solve/src/flo2_calc_solve/solve.py` | a formula solved for the design variable: the call read, each solution put back and checked by flo2-calc, the value or range, the record | `req:calc-solves-a-formula-for-the-design-variable-that-meets-a-target` |
+| `solve/src/flo2_calc_solve/rearrange.py` | the one place SymPy is used: it rearranges bare symbols and compiles each solution into flo2-calc nodes | `dec:solving-ships-as-a-separate-helper-image-so-calc-stays-lean-and-exact` |
+| `solve/src/flo2_calc_solve/server.py`, `cli.py` | flo2-calc-solve's one MCP tool, `solve_for_variable`, and its command | `req:calc-solves-a-formula-for-the-design-variable-that-meets-a-target` |
+| `solve/Dockerfile`, `solve/Dockerfile.dockerignore`, `solve/tools/measure.py` | its image (SymPy beside flo2-calc), and its measurement | `dec:solving-ships-as-a-separate-helper-image-so-calc-stays-lean-and-exact` |
+| `solve/pyproject.toml`, `solve/plugin.json`, `solve/mcp.json`, `solve/.claude-plugin/`, `solve/.mcp.json` | its package and its plugin in both formats | |
+| `solve/tests/` | its tests | `req:calc-solves-a-formula-for-the-design-variable-that-meets-a-target` |

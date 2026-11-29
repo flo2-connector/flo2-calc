@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools==84.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flo2-calc-solve"
+version = "0.1.0"
+description = "A formula solved for the design variable that meets a target, as an MCP server: SymPy rearranges, flo2-calc computes and checks, and the solution is kept as an ordinary flo2-calc record."
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{ name = "Anthony Sligar" }]
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+keywords = ["MCP", "calculator", "solve", "units", "design decisions", "reflow2"]
+
+# EVERY dependency is pinned exactly, as flo2-calc's are.
+dependencies = [
+  # flo2-calc itself, from this repository (installed first: `pip install . ./solve`): every number of a solve is
+  # its, and the record is its record, so a kept solve re-runs on flo2-calc alone. Its own pins come with it.
+  "flo2-calc==0.15.0",
+  # SymPy rearranges the formula's bare symbols and never computes a number (rearrange.py). It lives here, not in
+  # flo2-calc, so flo2-calc stays lean and exact (dec:solving-ships-as-a-separate-helper-image-so-calc-stays-lean-and-exact).
+  "sympy==1.14.0",
+  # SymPy's own mpmath: sympy 1.14.0 needs mpmath < 1.4, while flo2-calc's test oracle pins 1.4.1, which is why the
+  # two never share an environment.
+  "mpmath==1.3.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest==9.1.1"]
+
+[project.scripts]
+flo2-calc-solve = "flo2_calc_solve:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+packages = ["flo2_calc_solve"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

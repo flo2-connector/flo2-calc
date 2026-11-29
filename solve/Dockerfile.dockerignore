@@ -1,0 +1,13 @@
+# The image is built from the repository's root (docker build -f solve/Dockerfile .), from flo2-calc's package and
+# this one's only. BuildKit reads this file in place of the root's .dockerignore for this Dockerfile.
+*
+!pyproject.toml
+!README.md
+!LICENSE
+!src/
+!skills/
+!solve/pyproject.toml
+!solve/README.md
+!solve/LICENSE
+!solve/src/
+**/__pycache__
