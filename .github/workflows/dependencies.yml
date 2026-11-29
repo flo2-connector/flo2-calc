@@ -18,6 +18,7 @@ on:
   pull_request:
     paths:
       - "pyproject.toml"
+      - "solve/pyproject.toml"
       - "dependency-holds.toml"
       - ".github/workflows/**"
       - "tools/**"

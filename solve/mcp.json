@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "flo2-calc-solve": {
+      "type": "stdio",
+      "command": "uvx",
+      "args": [
+        "--with",
+        "git+https://github.com/flo2-connector/flo2-calc",
+        "--from",
+        "git+https://github.com/flo2-connector/flo2-calc#subdirectory=solve",
+        "flo2-calc-solve"
+      ]
+    }
+  }
+}

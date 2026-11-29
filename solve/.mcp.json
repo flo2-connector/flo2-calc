@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "flo2-calc-solve": {
+      "command": "uvx",
+      "args": [
+        "--with",
+        "git+https://github.com/flo2-connector/flo2-calc",
+        "--from",
+        "git+https://github.com/flo2-connector/flo2-calc#subdirectory=solve",
+        "flo2-calc-solve"
+      ]
+    }
+  }
+}

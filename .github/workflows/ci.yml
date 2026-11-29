@@ -55,3 +55,48 @@ jobs:
             --mount type=bind,source=${{ github.workspace }}/tests,target=/design,readonly
             flo2-calc:ci
         run: python -m pytest -v tests/test_conformance.py tests/test_server.py tests/test_limits.py tests/test_pending_record.py tests/test_arrays_server.py tests/test_hypothesis.py::test_a_named_test_over_mcp tests/test_answer_budget.py tests/test_readable_decimal.py tests/test_rederive.py::test_rederive_record_is_a_writing_tool_that_returns_the_new_record_as_a_file tests/test_rederive.py::test_a_re_derived_reply_fits_flo2_ios_answer_budget tests/test_bounds_and_exact_arrays.py::test_evaluate_graph_summarizes_an_intermediate_array_over_mcp
+
+  # flo2-calc-solve (solve/): a formula solved for the design variable that meets a target, its own helper image
+  # beside flo2-calc's, where SymPy lives (dec:solving-ships-as-a-separate-helper-image-so-calc-stays-lean-and-exact).
+  # Its environment is its own: SymPy 1.14.0 needs mpmath < 1.4, and flo2-calc's test oracle pins 1.4.1.
+  solve:
+    name: solve package (Python 3.12, flo2-calc and the solver's pins)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      # flo2-calc from this commit, then flo2-calc-solve with its test extra (pytest).
+      - run: python -m pip install --disable-pip-version-check . "./solve[test]"
+      - run: python -m pip freeze --all
+      - run: python -m pytest -v
+        working-directory: solve
+
+  solve-image:
+    name: solve image (confined as flo2 runs a helper)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image
+        run: docker build -f solve/Dockerfile -t flo2-calc-solve:ci .
+      - name: It answers --version with no network, a read-only root and an unprivileged user
+        run: docker run --rm --network none --read-only --cap-drop ALL --user 65534:65534 flo2-calc-solve:ci --version
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --disable-pip-version-check . "./solve[test]"
+      # The one tool over a real client session, its refusals, and its record re-run by flo2-calc (the package's,
+      # here), asked of the image under flo2-tool-sandbox's flags and the image's own limits (flo2.io's profile).
+      # 192m is the cap solve/README.md's measurement supports (a 152 MiB peak, SymPy's heaviest closed form in it).
+      - name: It answers its tool and keeps its record re-runnable, confined like flo2's slot
+        env:
+          FLO2_CALC_SOLVE_SERVER: >-
+            docker run --rm -i --network none --read-only --tmpfs /tmp:rw,nosuid,nodev,size=64m
+            --memory 192m --memory-swap 192m --cpus 1 --pids-limit 64
+            --cap-drop ALL --security-opt no-new-privileges --user 65534:65534
+            flo2-calc-solve:ci
+        run: python -m pytest -v tests/test_server.py
+        working-directory: solve

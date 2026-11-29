@@ -55,6 +55,13 @@ when a question set or a real design needs them, never for parity (`dec:idea-wha
   table has. They are the only limits. A calculation past one is stopped cleanly, with its reason. A recorded one comes
   back as a **not-yet-computed record** that flo2-calc on a machine with more room completes.
 
+- **Solving for a variable, beside it** (flo2-calc-solve 0.1.0, in [`solve/`](solve/README.md)). "What R-value keeps
+  the load at most 6,000 Btu/h?" A formula is solved for the design variable that meets a target, an equality or a
+  limit. The answer is the value or the range, with its unit and every assumption it rests on, as an ordinary
+  flo2-calc record. SymPy only rearranges, and flo2-calc computes and checks every value. No solution, or more than
+  one, is said plainly, never guessed. It is its own server and its own image, so SymPy never enters flo2-calc's
+  (`dec:solving-ships-as-a-separate-helper-image-so-calc-stays-lean-and-exact`). flo2-calc itself is unchanged by it.
+
 It stands alone. Nothing in it imports, calls or assumes flo2, reflow2 or another helper, and no feature needs them.
 Its spec is the flo2-hosted design "reflow2 calculator" (`0bee0c00b35845f6`). Build agents start from
 [AGENTS.md](AGENTS.md); agents that use it start from

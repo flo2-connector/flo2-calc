@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "flo2-calc-solve",
+  "version": "0.1.0",
+  "description": "A formula solved for the design variable that meets a target, with units: give a flo2-calc graph, the variable and the target (equal to a value, or a limit), and get the value or the range, every assumption it rests on, and an ordinary flo2-calc computation record that re-runs on flo2-calc alone. SymPy rearranges; flo2-calc computes and checks. No solution or more than one is said plainly, never guessed. Stands alone; no other server needed.",
+  "author": {
+    "name": "Anthony Sligar"
+  },
+  "homepage": "https://github.com/flo2-connector/flo2-calc/tree/main/solve",
+  "repository": "https://github.com/flo2-connector/flo2-calc",
+  "license": "Apache-2.0",
+  "keywords": [
+    "calculator",
+    "solve",
+    "units",
+    "design-decisions",
+    "mcp",
+    "reflow2"
+  ]
+}
