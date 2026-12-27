@@ -1314,6 +1314,17 @@ conformance, server, limit and not-yet-computed questions instead (CI's `image` 
 The dependency report, live (it needs the network): `python3 tools/dependency_currency.py`.
 `.github/workflows/dependencies.yml` runs it on the first of every month.
 
+## The helper standard
+
+[What a program may expect of a helper](https://github.com/flo2-connector/modules/blob/main/docs/helper-standard.md),
+version 1, says what any program that calls a helper may rely on: how it is called and names its version, what an
+answer keeps, and what a kept result carries. flo2-calc 0.15.0 was read against it on 2026-12-27 and met every line
+tried.
+
+flo2-calc-solve 0.1.0 differs in one: its record's `produced_by` names flo2-calc and its libraries, and neither
+flo2-calc-solve nor SymPy (the standard's section 3, point 2). Every value in the record is still flo2-calc's, and
+re-runs on flo2-calc alone.
+
 ## What flo2 needs to host it
 
 flo2-calc meets flo2's helper contract (MUST tier) and OUR STANDARD. To offer it on flo2.io, flo2 needs:
